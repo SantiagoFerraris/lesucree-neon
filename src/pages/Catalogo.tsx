@@ -1,4 +1,5 @@
 import { useState, useRef, useMemo, useEffect } from 'react';
+import { getPageItems } from '@/lib/pagination';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { ShoppingBag, ChevronLeft, ChevronRight, RefreshCw, Filter, ChevronDown, X, Search } from 'lucide-react';
@@ -323,7 +324,7 @@ export default function Catalogo() {
             </div>
 
             {!isLoading && totalPages > 1 && (
-              <nav aria-label="Paginación del catálogo" className="flex items-center justify-center gap-2 mt-10">
+              <nav aria-label="Paginación del catálogo" className="flex items-center justify-center gap-1.5 sm:gap-2 mt-10">
                 <button
                   onClick={() => goToPage(page - 1)}
                   disabled={page === 1}
@@ -332,7 +333,9 @@ export default function Catalogo() {
                 >
                   <ChevronLeft size={18} />
                 </button>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
+                {getPageItems(page, totalPages).map(p => typeof p !== 'number' ? (
+                  <span key={p} aria-hidden="true" className="w-6 text-center text-dusty-pink-deep select-none">…</span>
+                ) : (
                   <button
                     key={p}
                     onClick={() => goToPage(p)}

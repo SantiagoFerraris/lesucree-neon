@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getTodayArgentina } from '@/lib/argentinaTimezone';
-import { transformSupabaseUrl } from '@/components/ProductImage';
+import { isManagedStorageUrl, transformSupabaseUrl } from '@/components/ProductImage';
+
+const apiOrigin = (() => { try { return new URL(import.meta.env.VITE_SUPABASE_URL).origin; } catch { return ''; } })();
 
 export interface Slide {
   image_url: string;
@@ -47,6 +49,7 @@ function imageAllowed(value: string) {
     if (url.origin === window.location.origin) return true;
     return url.protocol === 'https:' && (
       url.hostname.endsWith('.supabase.co') ||
+      url.origin === apiOrigin ||
       url.hostname === 'images.unsplash.com' ||
       url.hostname === 'pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev'
     );
@@ -83,7 +86,7 @@ export function parseHeroSlides(raw: string | undefined): Slide[] {
 }
 
 function imageSource(src: string) {
-  if (!src.includes('supabase.co/storage') || /[?&](width|quality|format)=/.test(src)) return src;
+  if (!isManagedStorageUrl(src) || /[?&](width|quality|format)=/.test(src)) return src;
   return transformSupabaseUrl(src, 1400, 80);
 }
 
@@ -153,7 +156,7 @@ export default function HeroSlider({ rawSlides, slides: previewSlides, fallbackI
     >
       {images.map((src, index) => (
         <img key={`${src}-${index}`} src={src}
-          srcSet={src.includes('supabase.co/storage/v1/render/image/public/') ? [640, 1000, 1400].map(width => `${transformSupabaseUrl(src, width, 80)} ${width}w`).join(', ') : undefined}
+          srcSet={src.includes('/storage/v1/render/image/public/') ? [640, 1000, 1400].map(width => `${transformSupabaseUrl(src, width, 80)} ${width}w`).join(', ') : undefined}
           sizes="100vw"
           alt={slides[index]?.image_alt || ''} aria-hidden={index !== current || !slides[index]?.image_alt ? true : undefined}
           className={`absolute inset-0 h-full w-full object-cover ${slides[index]?.focus === 'left' ? 'object-left' : slides[index]?.focus === 'right' ? 'object-right' : 'object-center'} transition-opacity duration-[600ms] ease-[var(--motion-ease)] motion-reduce:transition-none ${index === current ? 'opacity-100' : 'opacity-0'}`}

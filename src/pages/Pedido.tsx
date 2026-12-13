@@ -2,7 +2,6 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ShoppingBag, Minus, Plus, Trash2 } from 'lucide-react';
-import { api, USE_API } from '@/lib/api';
 import { supabase } from '@/integrations/supabase/client';
 import { useCart } from '@/contexts/CartContext';
 import { formatPrice } from '@/lib/formatPrice';
@@ -252,10 +251,7 @@ export default function Pedido() {
                           })),
                           couponCode: appliedCoupon?.code || undefined,
         };
-        // SPIKE: con VITE_API_URL el pedido va al Worker (Neon); si no, a la edge function de Supabase.
-        const { data: orderResult, error } = USE_API
-                ? await api.createOrder(orderBody)
-                : await supabase.functions.invoke('create-order', { body: orderBody });
+        const { data: orderResult, error } = await supabase.functions.invoke('create-order', { body: orderBody });
 
         if (error || !orderResult?.success) {
                 toast.error(orderResult?.error || 'Error al enviar el pedido. Intentá de nuevo.');

@@ -2,9 +2,23 @@ name = "lesucree-api"
 main = "src/index.ts"
 compatibility_date = "2025-01-01"
 
-# Smart Placement acerca el Worker a la base (Neon) en vez de al visitante: menos latencia en create-order.
+# Smart Placement acerca el Worker a la base (Neon) en vez de al visitante: menos latencia en create-order y en las lecturas.
 [placement]
 mode = "smart"
 
-# Secrets (no van acá): npx wrangler secret put DATABASE_URL
-# Opcional: [vars] ALLOWED_ORIGIN = "https://tu-dominio.com"
+# Imágenes (reemplazan a los buckets de Supabase Storage). Crear antes: npx wrangler r2 bucket create lesucree-images
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "lesucree-images"
+
+[observability]
+enabled = true
+
+# Variables no secretas. Ajustá SITE_URL/ALLOWED_ORIGIN al dominio del front (staging: https://<proyecto>.pages.dev).
+[vars]
+SITE_URL = "https://lesucreepasteleria.com.ar"
+# ALLOWED_ORIGIN = "https://lesucree-staging.pages.dev"   # lista separada por comas, además de los orígenes fijos de src/cors.ts
+# MAIL_FROM = "Le Sucrée <pedidos@lesucreepasteleria.com.ar>"  # requiere dominio verificado en Resend
+
+# Secretos (no van acá): DATABASE_URL, JWT_SECRET, RESEND_API_KEY, ORDER_NOTIFICATION_EMAIL, GOOGLE_SHEET_CSV_URL
+#   npx wrangler secret put DATABASE_URL    (y así cada uno)

@@ -31,3 +31,26 @@ jobs:
         run: deno test --allow-read supabase/functions/_shared supabase/functions/admin-login-guard
       - name: Build production assets
         run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://api.example.workers.dev
+          VITE_SUPABASE_PUBLISHABLE_KEY: anon
+
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: api/package-lock.json
+      - run: npm ci
+      - name: Typecheck API
+        run: npx tsc --noEmit
+      - name: API tests (Postgres real en WASM: RLS, auth, storage, funciones)
+        run: npm test
+      - name: Bundle del Worker (dry run)
+        run: npx wrangler deploy --dry-run --outdir /tmp/wr

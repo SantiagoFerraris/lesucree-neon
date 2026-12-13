@@ -13,7 +13,7 @@ import { useActivePromotions } from "@/hooks/useActivePromotions";
 import { WHATSAPP_NUMBER, INSTAGRAM_URL, INSTAGRAM_HANDLE } from "@/lib/constants";
 import { getWhatsAppLink } from "@/lib/whatsapp";
 import { formatPrice } from "@/lib/formatPrice";
-import ProductImage, { transformSupabaseUrl } from "@/components/ProductImage";
+import ProductImage, { isManagedStorageUrl, transformSupabaseUrl } from "@/components/ProductImage";
 import { useCart } from "@/contexts/CartContext";
 import { useHeroImageUrl, useSiteSettings } from "@/hooks/useSiteSettings";
 import HeroSlider from "@/components/HeroSlider";
@@ -36,7 +36,7 @@ interface Variant {
 /* ─── HERO ─── */
 function transformHeroUrl(src: string | null): string | null {
   if (!src) return null;
-  if (!src.includes('supabase.co/storage')) return src;
+  if (!isManagedStorageUrl(src)) return src;
   if (/[?&](width|quality|format)=/.test(src)) return src;
   return transformSupabaseUrl(src, 1400, 80);
 }

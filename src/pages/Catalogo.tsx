@@ -2,7 +2,6 @@ import { useState, useRef, useMemo, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { ShoppingBag, ChevronLeft, ChevronRight, RefreshCw, Filter, ChevronDown, X, Search } from 'lucide-react';
-import { api, USE_API } from '@/lib/api';
 import { supabase } from '@/integrations/supabase/client';
 import ProductCard from '@/components/ProductCard';
 import ProductDetailModal from '@/components/ProductDetailModal';
@@ -45,7 +44,6 @@ export default function Catalogo() {
     gcTime: 20 * 60 * 1000,
     enabled: !!category,
     queryFn: async () => {
-      if (USE_API) return (await api.products(category)) as Tables<'products'>[]; // SPIKE: Worker + Neon
       const nowIso = new Date().toISOString();
       let q = supabase
         .from('products')
@@ -70,7 +68,6 @@ export default function Catalogo() {
     gcTime: 20 * 60 * 1000,
     enabled: true,
     queryFn: async () => {
-      if (USE_API) return (await api.variants()) as Variant[]; // SPIKE: Worker + Neon
       const { data, error } = await supabase.from('product_variants').select('id, product_id, label, price, sort_order').order('sort_order');
       if (error) throw error;
       return data as Variant[];

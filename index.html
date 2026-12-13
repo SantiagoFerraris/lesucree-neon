@@ -11,8 +11,8 @@
     
     <link rel="icon" href="/favicon.png" type="image/png" />
 
-    <link rel="dns-prefetch" href="https://qrspfsejotzfajwklocm.supabase.co" />
-    <link rel="preconnect" href="https://qrspfsejotzfajwklocm.supabase.co" crossorigin />
+    <link rel="dns-prefetch" href="%VITE_SUPABASE_URL%" />
+    <link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin />
     <style>
       #root{min-height:100vh}
       .hero-section{position:relative;min-height:80vh;display:flex;align-items:center;overflow:hidden}
@@ -41,7 +41,7 @@
     />
     <meta
       property="og:image"
-      content="https://qrspfsejotzfajwklocm.supabase.co/storage/v1/object/public/site-images/og_image.jpg"
+      content="%VITE_SUPABASE_URL%/storage/v1/object/public/site-images/og_image.jpg"
     />
 
     <meta name="twitter:card" content="summary_large_image" />
@@ -53,7 +53,7 @@
     />
     <meta
       name="twitter:image"
-      content="https://qrspfsejotzfajwklocm.supabase.co/storage/v1/object/public/site-images/og_image.jpg"
+      content="%VITE_SUPABASE_URL%/storage/v1/object/public/site-images/og_image.jpg"
     />
 
     <script type="application/ld+json">

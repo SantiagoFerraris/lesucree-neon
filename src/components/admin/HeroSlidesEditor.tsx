@@ -102,6 +102,8 @@ export default function HeroSlidesEditor({ settings, heroImageUrl }: { settings?
       const { error } = await supabase.storage.from('site-images').upload(path, optimized, { upsert: false, contentType: optimized.type });
       if (error) throw new Error('No pude subir la imagen. Revisá los permisos de subida o intentá de nuevo; no se cambió ninguna política.');
       candidates.current.add(path);
+      const { uploadImageVariants } = await import('@/lib/imageVariants');
+      await uploadImageVariants('site-images', path, optimized);
       const { data } = supabase.storage.from('site-images').getPublicUrl(path);
       update(index, 'image_url', data.publicUrl);
       toast.success('Imagen lista. Guardá los slides para publicarla.');

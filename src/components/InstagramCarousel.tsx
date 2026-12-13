@@ -4,7 +4,7 @@ import useEmblaCarousel from "embla-carousel-react"
 
 import { Instagram } from "lucide-react"
 
-import { transformSupabaseUrl } from "@/components/ProductImage"
+import { isManagedStorageUrl, transformSupabaseUrl } from "@/components/ProductImage"
 
 interface InstagramPost {
   img: string
@@ -71,7 +71,7 @@ export default function InstagramCarousel({ posts }: InstagramCarouselProps) {
               <img
                 src={transformSupabaseUrl(post.img, 600, 75)}
                 srcSet={
-                  post.img.includes("supabase.co/storage/v1/")
+                  isManagedStorageUrl(post.img)
                     ? [400, 600, 800].map(w => `${transformSupabaseUrl(post.img, w, 75)} ${w}w`).join(", ")
                     : undefined
                 }

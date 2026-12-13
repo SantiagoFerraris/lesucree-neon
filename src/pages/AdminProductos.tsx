@@ -228,6 +228,8 @@ export default function AdminProductos() {
     const path = `${Date.now()}.${ext}`;
     const { error } = await supabase.storage.from('product-images').upload(path, optimizedFile);
     if (error) { console.error('Image upload error:', error); toast.error(`Error al subir imagen: ${error.message}`); setUploading(false); return; }
+    const { uploadImageVariants } = await import('@/lib/imageVariants');
+    await uploadImageVariants('product-images', path, optimizedFile);
     const { data: urlData } = supabase.storage.from('product-images').getPublicUrl(path);
     setForm(p => ({ ...p, image_url: urlData.publicUrl }));
     setUploading(false);

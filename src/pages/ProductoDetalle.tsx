@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, Check, Clock, MapPin, Minus, Plus, ShoppingBag } from 'lucide-react';
-import { api, USE_API } from '@/lib/api';
 import { supabase } from '@/integrations/supabase/client';
 import type { Tables } from '@/integrations/supabase/types';
 import ProductImage from '@/components/ProductImage';
@@ -144,7 +143,6 @@ export default function ProductoDetalle() {
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ['product-detail', slug], enabled: !!slug,
     queryFn: async () => {
-      if (USE_API) return api.productBySlug(slug ?? ''); // SPIKE: Worker + Neon
       const now = new Date().toISOString();
       const { data: product, error } = await supabase.from('products').select('*')
         .eq('slug', slug ?? '').eq('active', true).neq('status', 'oculto')

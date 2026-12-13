@@ -1,13 +1,9 @@
-// Vercel Edge Middleware: serves product-specific <title>, canonical and Open Graph tags
+// Cloudflare Pages Function (reemplaza al middleware de Vercel): serves product-specific <title>, canonical and Open Graph tags
 // to link-preview crawlers (WhatsApp, Facebook, Slack, Googlebot...) that don't run JavaScript.
 // Regular browsers pass through untouched. Any failure also passes through.
-export const config = { matcher: '/catalogo/:slug' };
-
-const BASE_URL = 'https://lesucreepasteleria.com.ar';
+interface Env { API_URL: string; SITE_URL?: string; ASSETS: { fetch(r: Request | string | URL): Promise<Response> } }
+const DEFAULT_BASE_URL = 'https://lesucreepasteleria.com.ar';
 const BOT_RE = /bot|crawler|spider|whatsapp|facebookexternalhit|facebot|twitterbot|slack|telegram|discord|linkedin|pinterest|embedly|skypeuri|preview/i;
-// Public values (the same ones shipped to the browser).
-const SUPABASE_URL = 'https://qrspfsejotzfajwklocm.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_nPphdexnbZPnFpVX0fsbwQ_gtGCLUI3';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -17,24 +13,25 @@ function setMeta(html: string, attr: 'property' | 'name', key: string, content: 
   return re.test(html) ? html.replace(re, tag) : html.replace('</head>', `${tag}</head>`);
 }
 
-export default async function middleware(request: Request): Promise<Response | undefined> {
+export const onRequest: PagesFunction<Env> = async ({ request, env, next }) => {
+  const BASE_URL = (env.SITE_URL || DEFAULT_BASE_URL).replace(/\/$/, '');
   try {
-    if (!BOT_RE.test(request.headers.get('user-agent') ?? '')) return undefined;
+    if (!BOT_RE.test(request.headers.get('user-agent') ?? '')) return next();
     const url = new URL(request.url);
     const slug = decodeURIComponent(url.pathname.split('/')[2] ?? '');
-    if (!slug) return undefined;
+    if (!slug) return next();
 
-    const api = `${SUPABASE_URL}/rest/v1/products?slug=eq.${encodeURIComponent(slug)}&active=eq.true&select=name,description,image_url&limit=1`;
+    const api = `${env.API_URL.replace(/\/$/, '')}/rest/v1/products?slug=eq.${encodeURIComponent(slug)}&active=eq.true&select=name,description,image_url&limit=1`;
     const [productRes, pageRes] = await Promise.all([
       fetch(api, {
-        headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}` },
+        headers: { apikey: 'anon', Authorization: 'Bearer anon' },
         signal: AbortSignal.timeout(3000),
       }),
-      fetch(new URL('/index.html', url), { signal: AbortSignal.timeout(3000) }),
+      env.ASSETS.fetch(new URL('/index.html', url)),
     ]);
-    if (!productRes.ok || !pageRes.ok) return undefined;
+    if (!productRes.ok || !pageRes.ok) return next();
     const [product] = (await productRes.json()) as { name: string; description: string | null; image_url: string | null }[];
-    if (!product) return undefined;
+    if (!product) return next();
 
     const title = `${product.name} | Le Sucrée Pastelería`;
     const description = product.description || `${product.name} de Le Sucrée Pastelería artesanal en Rosario.`;
@@ -65,6 +62,6 @@ export default async function middleware(request: Request): Promise<Response | u
       },
     });
   } catch {
-    return undefined;
+    return next();
   }
-}
+};

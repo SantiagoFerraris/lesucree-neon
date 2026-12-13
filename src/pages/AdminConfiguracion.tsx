@@ -383,6 +383,8 @@ export default function AdminConfiguracion() {
         .from('site-images')
         .upload(path, optimizedFile, { upsert: false });
       if (upErr) throw upErr;
+      const { uploadImageVariants } = await import('@/lib/imageVariants');
+      await uploadImageVariants('site-images', path, optimizedFile);
       const { data: urlData } = supabase.storage.from('site-images').getPublicUrl(path);
       const maxOrder = (igPosts ?? []).reduce((m, p) => Math.max(m, p.sort_order), -1);
       const { error } = await supabase.from('instagram_posts').insert({
@@ -608,6 +610,8 @@ export default function AdminConfiguracion() {
       return;
     }
 
+    const { uploadImageVariants } = await import('@/lib/imageVariants');
+    await uploadImageVariants('site-images', path, optimizedFile);
     toast.success('Imagen del hero actualizada');
     refetchHero();
     qc.invalidateQueries({ queryKey: ['hero-image-url'] });
@@ -637,6 +641,8 @@ export default function AdminConfiguracion() {
       return;
     }
 
+    const { uploadImageVariants } = await import('@/lib/imageVariants');
+    await uploadImageVariants('site-images', path, optimizedFile);
     toast.success('Imagen de Historia actualizada');
     refetchHistoria();
     qc.invalidateQueries({ queryKey: ['historia-image-url'] });

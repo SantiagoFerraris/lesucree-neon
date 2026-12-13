@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { api, USE_API } from '@/lib/api';
 import { supabase } from '@/integrations/supabase/client';
 
 export interface ActivePromotion {
@@ -26,7 +25,6 @@ export function useActivePromotions() {
   const { data } = useQuery({
     queryKey: ['active-promotions'],
     queryFn: async () => {
-      if (USE_API) return (await api.activePromotions()) as RawPromo[]; // SPIKE: Worker + Neon
       const nowIso = new Date().toISOString();
       const { data, error } = await (supabase.from('promotions' as any) as any)
         .select('id, title, banner_text, discount_type, discount_value, show_discount_badge, custom_badge_text, promotion_products(product_id)')

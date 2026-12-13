@@ -11,8 +11,13 @@ interface ProductImageProps {
   sizes?: string;
 }
 
+/** URL pública de nuestro storage (Supabase o el Worker con R2): mismo formato /storage/v1/object/public/... en ambos. */
+export function isManagedStorageUrl(src: string): boolean {
+  return /\/storage\/v1\/(object|render\/image)\/public\//.test(src);
+}
+
 export function transformSupabaseUrl(src: string, width: number, quality: number): string {
-  if (!src.includes('supabase.co/storage/v1/')) return src;
+  if (!isManagedStorageUrl(src)) return src;
   const url = new URL(src);
   if (!/\/storage\/v1\/(object|render\/image)\/public\//.test(url.pathname)) return src;
   url.pathname = url.pathname.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/');

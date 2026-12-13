@@ -9,7 +9,7 @@ interface SEOHeadProps {
 }
 
 export const BASE_URL = 'https://lesucreepasteleria.com.ar';
-const DEFAULT_OG_IMAGE = 'https://qrspfsejotzfajwklocm.supabase.co/storage/v1/object/public/site-images/og_image.jpg';
+const DEFAULT_OG_IMAGE = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/site-images/og_image.jpg`;
 
 export default function SEOHead({
   title = 'Le Sucrée Pastelería | Tortas Artesanales en Rosario',

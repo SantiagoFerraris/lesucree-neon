@@ -22,3 +22,16 @@ SITE_URL = "https://lesucree-staging.pages.dev"  # STAGING: al cortar, volver a 
 
 # Secretos (no van acá): DATABASE_URL, JWT_SECRET, RESEND_API_KEY, ORDER_NOTIFICATION_EMAIL, GOOGLE_SHEET_CSV_URL
 #   npx wrangler secret put DATABASE_URL    (y así cada uno)
+
+# Producción: `wrangler deploy --env production` (Worker aparte, con su propio SITE_URL). Los secretos se cargan con `--env production`.
+[env.production]
+name = "lesucree-api-prod"
+
+[env.production.placement]
+mode = "smart"
+
+[env.production.observability]
+enabled = true
+
+[env.production.vars]
+SITE_URL = "https://lesucreepasteleria.com.ar"

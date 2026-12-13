@@ -77,7 +77,7 @@ export default async function handler(req: Request, c: FnCtx): Promise<Response>
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: 'Le Sucrée Pastelería <onboarding@resend.dev>',
+          from: env.MAIL_FROM || 'Le Sucrée Pastelería <onboarding@resend.dev>',
           to: [NOTIFICATION_EMAIL],
           subject: `Nuevo mensaje de contacto de ${msg.name}`,
           html,

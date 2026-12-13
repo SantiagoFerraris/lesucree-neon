@@ -1,0 +1,554 @@
+/* Fonts loaded via index.html link tags to avoid render-blocking @import */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 30 100% 97%;
+    --foreground: 14 27% 19%;
+
+    --card: 30 50% 99%;
+    --card-foreground: 14 27% 19%;
+
+    --popover: 30 50% 99%;
+    --popover-foreground: 14 27% 19%;
+
+    --primary: 14 30% 72%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 24 47% 91%;
+    --secondary-foreground: 14 27% 19%;
+
+    --muted: 24 47% 91%;
+    --muted-foreground: 18 12% 38%;
+
+    --accent: 33 30% 64%;
+    --accent-foreground: 14 27% 19%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 33 30% 64% / 0.3;
+    --input: 24 20% 85%;
+    --ring: 14 30% 72%;
+
+    --radius: 0.5rem;
+
+    --motion-fast: 300ms;
+    --motion-reveal: 600ms;
+    --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --motion-step: 60ms;
+    --motion-stagger-cap: 360ms;
+
+    --cream: 30 100% 97%;
+    --blush: 24 47% 91%;
+    --rose: 14 38% 81%;
+    --dusty-pink: 14 30% 72%;
+    --dusty-pink-deep: 14 30% 42%;
+    --mauve: 10 25% 65%;
+    --espresso: 14 27% 19%;
+    --warm-gray: 18 18% 36%;
+    --soft-white: 30 50% 99%;
+    --gold-accent: 33 30% 64%;
+    --sage: 110 15% 73%;
+
+    --sidebar-background: 14 27% 19%;
+    --sidebar-foreground: 24 47% 91%;
+    --sidebar-primary: 14 30% 72%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 14 20% 25%;
+    --sidebar-accent-foreground: 24 47% 91%;
+    --sidebar-border: 14 15% 30%;
+    --sidebar-ring: 14 30% 72%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+    color: hsl(14 27% 19%);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display tracking-[0.02em];
+    text-wrap: balance;
+    color: hsl(14 27% 19%);
+  }
+
+  p {
+    @apply tracking-[0.01em];
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+    color: hsl(18 18% 36%);
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+  .nav-link {
+    @apply text-sm uppercase tracking-[0.08em] font-semibold;
+    color: hsl(var(--espresso));
+    position: relative;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform var(--motion-fast) var(--motion-ease);
+    pointer-events: none;
+  }
+  .nav-link:not(.nav-link-active):is(:hover, :focus-visible)::after {
+    transform: scaleX(1);
+  }
+  .nav-link:hover {
+    color: hsl(var(--espresso));
+  }
+  .nav-link-active {
+    border-bottom: 3px solid hsl(var(--dusty-pink));
+    padding-bottom: 2px;
+    color: hsl(var(--espresso));
+  }
+
+  .section-divider {
+    width: 120px;
+    height: 1px;
+    background: hsl(var(--gold-accent) / 0.3);
+    margin: 0 auto;
+  }
+
+  .card-product {
+    background: hsl(var(--soft-white));
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid hsl(var(--gold-accent) / 0.2);
+    box-shadow: 0 1px 8px rgba(62, 39, 35, 0.05);
+    transition: transform var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease);
+  }
+  .card-product:hover {
+    box-shadow: 0 8px 24px rgba(62, 39, 35, 0.12);
+    transform: translateY(-6px);
+  }
+  .card-product .card-product-image {
+    transition: transform var(--motion-reveal) var(--motion-ease);
+  }
+  @media (hover: hover) {
+    .card-product:is(:hover, :focus-within) .card-product-image,
+    [role="link"]:is(:hover, :focus-visible) .card-product-image { transform: scale(1.05); }
+  }
+  @media (hover: none) {
+    .card-product .card-product-image { transform: none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card-product,
+    .card-product .card-product-image,
+    .card-product .group-hover\:bg-espresso {
+      animation: none !important;
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+}
+
+@keyframes cartCountBump {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+.marquee-track { animation: marqueeLoop 40s linear infinite; }
+.marquee-copy { min-width: 100vw; justify-content: space-around; }
+.marquee-band:hover .marquee-track { animation-play-state: paused; }
+@keyframes marqueeLoop {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; display: none; }
+  .marquee-static { display: flex; }
+}
+
+/* Scroll reveal animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp var(--motion-reveal) var(--motion-ease) forwards;
+  opacity: 0;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fadeIn var(--motion-fast) var(--motion-ease) forwards;
+}
+
+/* Shared, one-shot motion; dimensions remain in the normal layout. */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: transform var(--motion-reveal) var(--motion-ease), opacity var(--motion-reveal) var(--motion-ease);
+}
+.reveal.is-revealed,
+.reveal[data-revealed="true"] {
+  opacity: 1;
+  transform: none;
+}
+.motion-stagger > :not(.animate-pulse) {
+  --i: 6;
+  opacity: 0;
+}
+.motion-stagger > :nth-child(1) { --i: 0; }
+.motion-stagger > :nth-child(2) { --i: 1; }
+.motion-stagger > :nth-child(3) { --i: 2; }
+.motion-stagger > :nth-child(4) { --i: 3; }
+.motion-stagger > :nth-child(5) { --i: 4; }
+.motion-stagger > :nth-child(6) { --i: 5; }
+.motion-stagger[data-revealed="true"] > :not(.animate-pulse),
+[data-motion-section][data-revealed="true"] .motion-stagger > :not(.animate-pulse) {
+  animation: fadeInUp var(--motion-reveal) var(--motion-ease) both;
+  animation-delay: min(calc(var(--i, 0) * var(--motion-step)), var(--motion-stagger-cap));
+}
+/* The grid wrapper owns the entrance, not the nested ProductCard. */
+.motion-stagger > * .card-product.animate-fade-in-up {
+  animation: none;
+  opacity: 1;
+}
+[data-motion-section] .section-divider {
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--motion-reveal) var(--motion-ease);
+}
+[data-motion-section][data-revealed="true"] .section-divider {
+  transform: scaleX(1);
+}
+button,
+a[class*="active:scale-95"] {
+  transition-property: transform, opacity;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--motion-ease);
+}
+button:focus-visible,
+a[class*="active:scale-95"]:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+[data-motion-hero] {
+  will-change: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .animate-fade-in-up,
+  .animate-fade-in,
+  .motion-stagger > *,
+  [data-motion-section] .opacity-0,
+  [data-motion-section] [class*="animate-"],
+  [data-motion-section] .section-divider,
+  .nav-link::after,
+  .card-product,
+  button,
+  a[class*="active:scale-95"] {
+    animation: none !important;
+    transition: none !important;
+  }
+  .reveal,
+  .animate-fade-in-up,
+  .animate-fade-in,
+  .motion-stagger > *,
+  [data-motion-section] .opacity-0,
+  [data-motion-section] .section-divider {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* WhatsApp pulse animation */
+@keyframes whatsappPulse {
+  0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.5); }
+  70% { box-shadow: 0 0 0 14px rgba(37, 211, 102, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+}
+
+.animate-whatsapp-pulse {
+  animation: whatsappPulse 2.5s ease-in-out infinite;
+}
+
+/* Urgency blink */
+@keyframes urgencyBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.animate-urgency-blink {
+  animation: urgencyBlink 1.2s ease-in-out infinite;
+}
+
+/* ===== Mobile Optimization ===== */
+
+/* Prevent horizontal scroll on mobile devices */
+html,
+body {
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Better touch targets for mobile */
+@media (max-width: 768px) {
+    .container {
+          padding-left: 1rem;
+          padding-right: 1rem;
+    }
+
+  button,
+    a {
+          min-height: 44px;
+    }
+
+  .nav-link {
+        font-size: 0.875rem;
+        padding: 0.75rem;
+  }
+
+  .card-product {
+        border-radius: 0.75rem;
+  }
+
+  .card-product:hover {
+        transform: none;
+  }
+
+  section {
+        scroll-margin-top: 72px;
+  }
+
+  h1 {
+        font-size: 1.75rem;
+        line-height: 1.2;
+  }
+
+  h2 {
+        font-size: 1.375rem;
+        line-height: 1.3;
+  }
+
+  footer {
+        text-align: center;
+        padding-left: 1rem;
+        padding-right: 1rem;
+  }
+
+  footer .grid > div {
+        text-align: center;
+  }
+}
+
+/* Small phone screens (< 375px) like iPhone SE */
+@media (max-width: 374px) {
+    .container {
+          padding-left: 0.75rem;
+          padding-right: 0.75rem;
+    }
+
+  h1 {
+        font-size: 1.5rem;
+  }
+
+  h2 {
+        font-size: 1.125rem;
+  }
+
+  .card-product {
+        border-radius: 0.5rem;
+  }
+}
+
+/* ============================================================
+   Admin panel proportional scale-down
+   Visual-only: shrinks form controls, labels, dialog padding,
+   and card spacing inside the admin scope so the panel matches
+   normal SaaS proportions at 100% browser zoom. No logic touched.
+   ============================================================ */
+.admin-scope {
+  /* Base body text inside admin runs one notch smaller. */
+  font-size: 0.9375rem; /* 15px */
+}
+
+/* Inputs, textareas, select triggers */
+.admin-scope input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+.admin-scope textarea,
+.admin-scope [role="combobox"] {
+  height: auto;
+  min-height: 2.25rem; /* 36px */
+  font-size: 0.875rem; /* 14px */
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+  line-height: 1.25rem;
+}
+.admin-scope textarea {
+  min-height: 4.5rem;
+}
+/* Undo forced height on range/file/color inputs */
+.admin-scope input[type="date"],
+.admin-scope input[type="time"],
+.admin-scope input[type="datetime-local"] {
+  min-height: 2.25rem;
+}
+
+/* Labels — consistent small caps-ready scale */
+.admin-scope label {
+  font-size: 0.8125rem; /* 13px */
+  line-height: 1.1rem;
+}
+
+/* Buttons inside admin: tighten default padding/text */
+.admin-scope button:not([data-radix-collection-item]):not(.no-admin-scale) {
+  font-size: 0.875rem;
+}
+
+/* Dialog / modal padding — normal SaaS density */
+.admin-scope [role="dialog"] {
+  padding: 1.25rem;
+}
+.admin-scope [role="dialog"] .space-y-5 > * + * { margin-top: 1rem; }
+.admin-scope [role="dialog"] .space-y-4 > * + * { margin-top: 0.875rem; }
+.admin-scope [role="dialog"] .space-y-3 > * + * { margin-top: 0.625rem; }
+
+/* Select / popover items */
+.admin-scope [role="option"],
+.admin-scope [role="menuitem"] {
+  font-size: 0.875rem;
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+}
+
+/* Cards / KPI tiles — trim excessive inner padding on desktop */
+@media (min-width: 768px) {
+  .admin-scope .p-6 { padding: 1.25rem; }
+  .admin-scope .p-8 { padding: 1.5rem; }
+}
+
+/* Ensure tables never force horizontal page scroll */
+.admin-scope table { font-size: 0.875rem; }
+
+/* Charts: constrain to their container so page never overflows */
+.admin-scope .recharts-responsive-container {
+  max-width: 100% !important;
+}
+
+/* Small screens: one more notch tighter */
+@media (max-width: 640px) {
+  .admin-scope { font-size: 0.9rem; }
+  .admin-scope [role="dialog"] { padding: 1rem; }
+}
+
+
+/* ============================================================
+   Unified admin modal system (Productos / Promociones / Pedidos)
+   Visual-only: shared typography scale, density and header layout.
+   ============================================================ */
+.admin-modal {
+  font-size: 0.8125rem; /* 13px base inside modals */
+  line-height: 1.15rem;
+  padding: 1.25rem;
+}
+
+.admin-modal .admin-modal-title,
+.admin-modal [data-modal-title] {
+  font-size: 1.0625rem; /* 17px — larger than body for hierarchy */
+  line-height: 1.4rem;
+}
+
+/* Labels, helper text, legends */
+.admin-modal label,
+.admin-modal legend {
+  font-size: 0.6875rem; /* 11px */
+  line-height: 1rem;
+}
+.admin-modal .text-sm { font-size: 0.8125rem; line-height: 1.15rem; }
+.admin-modal .text-xs { font-size: 0.6875rem; line-height: 1rem; }
+.admin-modal p { font-size: 0.75rem; line-height: 1.05rem; }
+
+/* Controls */
+.admin-modal input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.admin-modal textarea,
+.admin-modal select,
+.admin-modal [role="combobox"] {
+  font-size: 0.8125rem;
+  min-height: 2rem;
+  padding-top: 0.3125rem;
+  padding-bottom: 0.3125rem;
+  line-height: 1.1rem;
+}
+.admin-modal textarea { min-height: 3.75rem; }
+.admin-modal input::placeholder,
+.admin-modal textarea::placeholder { font-size: 0.8125rem; }
+.admin-modal input[type="checkbox"],
+.admin-modal input[type="radio"] { width: 0.875rem; height: 0.875rem; }
+.admin-modal button:not([data-radix-collection-item]) { font-size: 0.8125rem; }
+
+/* Vertical rhythm — tightened to match the smaller type */
+.admin-modal .space-y-6 > * + * { margin-top: 1rem; }
+.admin-modal .space-y-5 > * + * { margin-top: 0.875rem; }
+.admin-modal .space-y-4 > * + * { margin-top: 0.75rem; }
+.admin-modal .space-y-3 > * + * { margin-top: 0.5rem; }
+.admin-modal .space-y-2 > * + * { margin-top: 0.375rem; }
+.admin-modal form > * + * { }
+
+/* Consistent close button */
+.admin-modal-close {
+  position: absolute;
+  top: 0.875rem;
+  right: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9999px;
+  color: hsl(var(--muted-foreground, 25 10% 45%));
+  transition: background-color .15s, color .15s;
+}
+.admin-modal-close:hover { background-color: rgba(0,0,0,.05); }
+
+@media (max-width: 640px) {
+  .admin-modal { padding: 1rem; }
+}
+
+/* Radix DialogContent close button inside admin modals — match .admin-modal-close */
+.admin-modal > button.absolute.right-4 {
+  top: 0.875rem;
+  right: 0.875rem;
+  opacity: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9999px;
+  color: hsl(var(--muted-foreground, 25 10% 45%));
+}
+.admin-modal > button.absolute.right-4:hover { background-color: rgba(0,0,0,.05); }
+.admin-modal > button.absolute.right-4 svg { width: 1.125rem; height: 1.125rem; }

@@ -1,0 +1,27 @@
+{
+  "name": "lesucree-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx dev/server.ts",
+    "dev:worker": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "bench": "node dev/bench.mjs"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0",
+    "hono": "^4.6.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.0",
+    "@hono/node-server": "^1.13.0",
+    "@cloudflare/workers-types": "^4.20250101.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0",
+    "wrangler": "^4.0.0"
+  }
+}

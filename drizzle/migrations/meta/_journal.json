@@ -1,0 +1,48 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794766511178,
+      "tag": "0000_client_error_reporting",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796176668096,
+      "tag": "0001_price_change_log_labels_note",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796255559861,
+      "tag": "0002_customer_profiles_and_aliases",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796420579706,
+      "tag": "0003_require_strong_personal_coupon_codes",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797176789384,
+      "tag": "0004_create_admin_audit_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797195354953,
+      "tag": "0005_client_errors_auto_cleanup",
+      "breakpoints": true
+    }
+  ]
+}

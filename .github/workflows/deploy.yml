@@ -1,0 +1,33 @@
+name: Build
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: 'npm'
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Typecheck application
+        run: npx tsc --noEmit -p tsconfig.app.json
+      - name: Run unit tests
+        run: npm test
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Edge function tests (Deno)
+        run: deno test --allow-read supabase/functions/_shared supabase/functions/admin-login-guard
+      - name: Build production assets
+        run: npm run build

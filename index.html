@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Content-Security-Policy is served as an HTTP header in production
+         (public/_headers + vercel.json) so it can use script hashes without
+         breaking the dev/preview toolchain. -->
+    <meta name="google-site-verification" content="jwF1Ay7WqrTYma19SbF8PzXyMm3qWSQg471HB9bPT6U" />
+
+    
+    <link rel="icon" href="/favicon.png" type="image/png" />
+
+    <link rel="dns-prefetch" href="https://qrspfsejotzfajwklocm.supabase.co" />
+    <link rel="preconnect" href="https://qrspfsejotzfajwklocm.supabase.co" crossorigin />
+    <style>
+      #root{min-height:100vh}
+      .hero-section{position:relative;min-height:80vh;display:flex;align-items:center;overflow:hidden}
+      .hero-section img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    </style>
+
+    <meta name="theme-color" content="#8B6F4E" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <title>Le Sucrée Pastelería Artesanal | Rosario</title>
+    <meta
+      name="description"
+      content="Le Sucrée Pastelería Artesanal en Rosario. Tortas, cookies, boxes y postres individuales hechos a mano con los mejores ingredientes. Pedidos con 48hs de anticipación."
+    />
+    <meta name="author" content="Le Sucrée Pastelería" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://lesucreepasteleria.com.ar/" />
+    <meta property="og:site_name" content="Le Sucrée Pastelería" />
+
+    <meta property="og:title" content="Le Sucrée Pastelería Artesanal | Rosario" />
+    <meta
+      property="og:description"
+      content="Le Sucrée Pastelería Artesanal en Rosario. Tortas, cookies, boxes y postres individuales hechos a mano con los mejores ingredientes. Pedidos con 48hs de anticipación."
+    />
+    <meta
+      property="og:image"
+      content="https://qrspfsejotzfajwklocm.supabase.co/storage/v1/object/public/site-images/og_image.jpg"
+    />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@LeSuccreePasteleria" />
+    <meta name="twitter:title" content="Le Sucrée Pastelería Artesanal | Rosario" />
+    <meta
+      name="twitter:description"
+      content="Le Sucrée Pastelería Artesanal en Rosario. Tortas, cookies, boxes y postres individuales hechos a mano con los mejores ingredientes. Pedidos con 48hs de anticipación."
+    />
+    <meta
+      name="twitter:image"
+      content="https://qrspfsejotzfajwklocm.supabase.co/storage/v1/object/public/site-images/og_image.jpg"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Bakery",
+        "name": "Le Sucrée Pastelería",
+        "url": "https://lesucreepasteleria.com.ar",
+        "telephone": "+5493412741229",
+        "email": "pastelerialesucree@gmail.com",
+        "image": "https://lesucreepasteleria.com.ar/logo_lesucree_hd.png",
+        "description": "Pastelería artesanal en Rosario. Tortas, cookies y postres hechos a mano.",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Rosario",
+          "addressRegion": "Santa Fe",
+          "addressCountry": "AR"
+        },
+        "openingHoursSpecification": [
+          { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"], "opens": "09:00", "closes": "19:00" }
+        ],
+        "priceRange": "$$",
+        "servesCuisine": "Pastelería artesanal",
+        "hasMap": "https://www.google.com/maps?q=Rosario,Santa+Fe,Argentina",
+        "sameAs": ["https://www.instagram.com/pasteleria.lesucree/"]
+      }
+    </script>
+
+    <script src="/spa-redirect.js"></script>
+
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

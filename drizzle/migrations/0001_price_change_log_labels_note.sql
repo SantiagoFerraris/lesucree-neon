@@ -1,0 +1,1 @@
+ALTER TABLE public.price_change_log ADD COLUMN IF NOT EXISTS old_label text, ADD COLUMN IF NOT EXISTS new_label text, ADD COLUMN IF NOT EXISTS note text;

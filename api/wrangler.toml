@@ -1,0 +1,10 @@
+name = "lesucree-api"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+# Smart Placement acerca el Worker a la base (Neon) en vez de al visitante: menos latencia en create-order.
+[placement]
+mode = "smart"
+
+# Secrets (no van acá): npx wrangler secret put DATABASE_URL
+# Opcional: [vars] ALLOWED_ORIGIN = "https://tu-dominio.com"

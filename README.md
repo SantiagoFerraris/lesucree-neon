@@ -1,49 +1,77 @@
-# Le Sucrée — spike Cloudflare Pages + Workers + Neon
+# Le Sucrée en Cloudflare + Neon (staging)
 
-Copia de `lesucree` para probar si el **catálogo público** y la **creación de pedidos** funcionan sin Supabase.
-El README del proyecto original quedó en `README.original.md`. No es producción ni reemplaza nada.
+Copia de `lesucree` que corre **sin Supabase**: front en Cloudflare Pages, API en un Worker, base en Neon, imágenes en R2.
+No toca el dominio ni la producción actual. README original: `docs/README.supabase-original.md`. Plan completo: ver `docs/`.
 
-## Qué hay
-| Ruta | Qué es |
-|---|---|
-| `api/` | Worker (Hono + driver HTTP de Neon). Endpoints: `GET /api/products?category=`, `/api/products/:slug`, `/api/variants`, `/api/categories`, `/api/promotions/active`, `POST /api/orders` |
-| `api/src/pricing.ts`, `orders.ts` | Reglas de create-order portadas sin cambiar (precios, variantes, promos sin acumular, cupones, Zumbita, fecha mínima, cupo diario, rate limit) |
-| `db/schema.sql`, `functions.sql`, `seed.sql` | Esquema mínimo (14 tablas), funciones SQL y datos ficticios |
-| `src/lib/api.ts` | Capa de datos del front. Con `VITE_API_URL` definido, Catálogo, Detalle, Categorías, Promos y Pedido usan el Worker; sin ella, todo sigue en Supabase |
+## Cómo está armado
+| Pieza | Dónde | Qué hace |
+|---|---|---|
+| Front (React/Vite) | Cloudflare Pages | El sitio. Casi igual al original: `VITE_SUPABASE_URL` apunta al Worker |
+| `api/` | Cloudflare Worker | Habla el mismo protocolo que Supabase (datos, login, imágenes, funciones). Los permisos los siguen aplicando las políticas RLS originales de la base |
+| `db/neon/` | Neon (Postgres) | `00_compat` → `01_schema` → `02_create_order` (+ `seed.sql` de prueba) |
+| Imágenes | Cloudflare R2 | Bucket `lesucree-images` |
+| `functions/` | Pages Functions | `sitemap.xml` y la vista previa (og) por producto |
 
-Todo lo demás (admin, auth, storage de imágenes, contacto, Zumbita, sitemap, sync de precios, realtime) **sigue apuntando a Supabase y no funciona sin él**.
+## Publicar en pages.dev, paso a paso (≈ 30 min)
+Leyenda: 🖱️ con clics en el navegador · ⌨️ con comandos en una terminal. Lo único que necesita terminal es el Worker (pasos 3 y 4).
 
-## Correr local (sin Neon ni Cloudflare)
+### 1. 🖱️ Base de datos en Neon
+1. Entrá a https://console.neon.tech → tu proyecto → **Branches** → **Create branch** con nombre `staging` (a partir de `production`, o vacía).
+2. En **SQL Editor** (rama `staging`), pegá y ejecutá **de a uno y en este orden** el contenido de estos archivos de `db/neon/` (abrilos en GitHub, botón *Raw*, copiar todo):
+   `00_compat.sql` → `01_schema.sql` → `02_create_order.sql` → `../seed.sql` (datos ficticios de prueba).
+   Si la rama tenía tablas del spike anterior, usá una rama nueva y vacía.
+3. Para tener un usuario administrador: abrí `03_admin_staging.sql`, cambiá el email y la contraseña por los tuyos (contraseña de 12+ caracteres) y ejecutalo.
+4. **Connection details** → copiá el *connection string* (con `?sslmode=require`). Guardalo en un lugar privado: se usa en el paso 4. **No lo pegues en el chat.**
+
+### 2. 🖱️ Imágenes: bucket en R2
+Cloudflare → **R2 Object Storage** → **Create bucket** → nombre `lesucree-images` (ubicación automática). Si pide tarjeta para activar R2, el plan gratis (10 GB) no cobra.
+
+### 3. ⌨️ Worker (la API)
+Necesitás Node 22 (https://nodejs.org). En una terminal:
 ```bash
-cd api && npm install
-npm test                 # 15 tests contra Postgres real en memoria (PGlite)
-npm run dev              # API en http://127.0.0.1:8787 con seed
-# en otra terminal, en la raíz:
-echo 'VITE_API_URL="http://127.0.0.1:8787"' >> .env.local   # más las VITE_SUPABASE_* del .env.example
-npm install && npm run dev
+git clone https://github.com/SantiagoFerraris/lesucree-neon.git
+cd lesucree-neon/api
+npm ci
+npx wrangler login          # abre el navegador, autorizá
+npx wrangler deploy         # crea el Worker; anotá la URL https://lesucree-api.<algo>.workers.dev
 ```
-(CORS local: `ALLOWED_ORIGIN=http://127.0.0.1:8080 npm run dev` en `api/` si el front corre en otro origen no listado.)
-
-## Desplegar gratis
-1. **Neon**: crear proyecto Free, región más cercana a Rosario que el plan permita (`aws-sa-east-1` São Paulo si aparece). Copiar el connection string.
-2. Cargar la base: `psql "$DATABASE_URL" -f db/schema.sql -f db/functions.sql -f db/seed.sql` (el seed es opcional; para datos reales ver abajo).
-3. **Worker**: `cd api && npx wrangler login && npx wrangler secret put DATABASE_URL` (pegar el string) `&& npx wrangler deploy`. Anotar la URL `https://lesucree-api.<subdominio>.workers.dev`.
-4. **Pages**: Cloudflare → Workers & Pages → Create → conectar este repo. Build: `npm run build`, output `dist`. Variables: `VITE_API_URL` (URL del Worker) y las `VITE_SUPABASE_*` (el resto del sitio las sigue usando). Nota: `package.json` usa `xlsx` desde `cdn.sheetjs.com`; el build de Pages tiene salida a internet, debería andar.
-5. Si el front sale por un dominio propio, agregarlo: `wrangler secret put ALLOWED_ORIGIN` (los `*.pages.dev` ya están permitidos).
-6. **Medir**: `API=https://lesucree-api.<...>.workers.dev N=8 npm run bench` (en `api/`). Crea pedidos de prueba (`bench…@example.com`): borrarlos luego.
-
-## Datos reales desde Supabase
-Solo las tablas del esquema, sin RLS ni roles:
+### 4. ⌨️ Secretos del Worker (los pide uno por uno; pegás el valor y Enter, no queda en pantalla)
 ```bash
-pg_dump "$SUPABASE_DB_URL" --data-only --no-owner --column-inserts \
-  -t public.products -t public.product_variants -t public.categories -t public.site_settings \
-  -t public.blocked_dates -t public.promotions -t public.promotion_products \
-  -t public.coupons -t public.coupon_products -t public.zumbita_discount_requests > db/dump.sql
+npx wrangler secret put DATABASE_URL            # el connection string de Neon (paso 1.4)
+node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"   # imprime un valor al azar
+npx wrangler secret put JWT_SECRET              # pegá ese valor al azar
+npx wrangler secret put RESEND_API_KEY          # opcional: sin esto no se mandan mails (se registran en el log)
+npx wrangler secret put ORDER_NOTIFICATION_EMAIL   # opcional: mail que recibe avisos de pedidos y mensajes
+npx wrangler secret put GOOGLE_SHEET_CSV_URL    # opcional: URL CSV de la planilla de precios
 ```
-Si `orders` tiene datos reales también hace falta (`-t public.orders -t public.coupon_usage`) para que el cupo diario y los cupos de cupones den igual. Hay que revisar que las columnas del dump existan en `schema.sql` (el esquema omite columnas de tablas no migradas).
+Probá: abrí `https://lesucree-api.<algo>.workers.dev/rest/v1/products?select=name` → debe mostrar los productos de prueba.
 
-## Diferencias con la función original (revisar)
-- Los intentos de pedido se registran en `rate_limits` solo si pasan fecha bloqueada/cupo diario/límite (heredado de `create_order_prefetch`); antes se registraban siempre.
-- Fechas de promos se comparan como instantes, no como strings ISO.
-- Notificación por email (Resend): **no portada** (log y TODO en `api/src/app.ts`).
-- Sin RLS: la base solo la toca el Worker; el connection string es secreto.
+### 5. 🖱️ Front en Cloudflare Pages
+Cloudflare → **Workers & Pages** → **Create** → **Pages** → **Connect to Git** → elegí `lesucree-neon`.
+- **Project name:** `lesucree-staging` (importante: el nombre debe empezar con `lesucree`; la API solo acepta pedidos desde esos `*.pages.dev`).
+- **Production branch:** `main`.
+- **Build command:** `npm run build` — **Output directory:** `dist`.
+- **Environment variables** (Production):
+  | Variable | Valor |
+  |---|---|
+  | `NODE_VERSION` | `22` |
+  | `VITE_SUPABASE_URL` | la URL del Worker (paso 3), sin barra final |
+  | `VITE_SUPABASE_PUBLISHABLE_KEY` | `anon` |
+  | `API_URL` | la misma URL del Worker (la usan las Pages Functions) |
+  | `SITE_URL` | `https://lesucree-staging.pages.dev` (o la URL que te asigne) |
+→ **Save and Deploy**. Cuando termine, entrá a `https://lesucree-staging.pages.dev`.
+
+### 6. ⌨️ Que el Worker conozca el front
+Editá `api/wrangler.toml`: en `[vars]` poné `SITE_URL = "https://lesucree-staging.pages.dev"` (y `ALLOWED_ORIGIN` si tu URL no empieza con `lesucree`), luego `npx wrangler deploy` otra vez.
+
+### 7. Qué probar
+Catálogo y producto · armar un pedido (con y sin cupón `DULCE10`) · formulario de contacto · `/sitemap.xml` · `/admin` con el usuario del paso 1.3: pedidos, productos (subir una imagen), promociones, configuración · "¿Olvidaste tu contraseña?" (necesita `RESEND_API_KEY`).
+
+## Variables y secretos (resumen)
+**Worker (secretos):** `DATABASE_URL`, `JWT_SECRET`; opcionales `RESEND_API_KEY`, `ORDER_NOTIFICATION_EMAIL`, `GOOGLE_SHEET_CSV_URL`. **Worker (vars en wrangler.toml):** `SITE_URL`, `ALLOWED_ORIGIN`, `MAIL_FROM`. **Pages:** `NODE_VERSION`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `API_URL`, `SITE_URL`.
+
+## Desarrollo local
+```bash
+cd api && npm ci && npm test      # 23 tests contra Postgres real en memoria (RLS, auth, storage, funciones)
+npm run dev                       # API local con datos de prueba en http://127.0.0.1:8787
+```

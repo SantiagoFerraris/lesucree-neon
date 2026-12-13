@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { neonDb } from '../src/db';
 import { migrateData } from '../migrate/data';
 import { makeSource } from '../migrate/source';
-import { migrateStorage, r2Sink } from '../migrate/storage';
+import { migrateStorage, neonSink, r2Sink } from '../migrate/storage';
 import { LIVE_SCHEMA_QUERY, schemaCheck } from '../migrate/schemaCheck';
 import { rewriteStorageUrls } from '../migrate/urls';
 import { verify } from '../migrate/verify';
@@ -29,7 +29,8 @@ if (cmd === 'data') {
   const r = await migrateData(await source(), target(), { apply, truncate: flag('truncate'), merge: flag('merge'), tables: opt('tables')?.split(','), log: console.log });
   console.table(r.map((x) => ({ tabla: x.table, origen: x.source, destino_previo: x.targetBefore, copiadas: x.copied, ignoradas: x.droppedColumns.join(','), nota: x.note ?? '' })));
 } else if (cmd === 'storage') {
-  const r = await migrateStorage(await source(), apply ? await r2Sink() : null, console.log);
+  const sink = !apply ? null : process.env.R2_ACCESS_KEY_ID ? await r2Sink() : neonSink(target());
+  const r = await migrateStorage(await source(), sink, console.log);
   console.table(r.map((x) => ({ bucket: x.bucket, objetos: x.objects, MB: +(x.bytes / 1048576).toFixed(1), subidos: x.uploaded, variantes: x.variants, omitidos: x.skipped.length })));
   r.forEach((x) => x.skipped.forEach((s) => console.log(`omitido ${x.bucket}/${s.path}: ${s.reason}`)));
 } else if (cmd === 'urls') {

@@ -6,17 +6,17 @@ compatibility_date = "2025-01-01"
 [placement]
 mode = "smart"
 
-# Imágenes (reemplazan a los buckets de Supabase Storage). Crear antes: npx wrangler r2 bucket create lesucree-images
-[[r2_buckets]]
-binding = "IMAGES"
-bucket_name = "lesucree-images"
+# Imágenes: sin R2 las imágenes van a Neon (tabla storage_objects, db/neon/04_images.sql). Para usar R2, descomentar y crear el bucket.
+# [[r2_buckets]]
+# binding = "IMAGES"
+# bucket_name = "lesucree-images"
 
 [observability]
 enabled = true
 
 # Variables no secretas. Ajustá SITE_URL/ALLOWED_ORIGIN al dominio del front (staging: https://<proyecto>.pages.dev).
 [vars]
-SITE_URL = "https://lesucreepasteleria.com.ar"
+SITE_URL = "https://lesucree-staging.pages.dev"  # STAGING: al cortar, volver a https://lesucreepasteleria.com.ar
 # ALLOWED_ORIGIN = "https://lesucree-staging.pages.dev"   # lista separada por comas, además de los orígenes fijos de src/cors.ts
 # MAIL_FROM = "Le Sucrée <pedidos@lesucreepasteleria.com.ar>"  # requiere dominio verificado en Resend
 

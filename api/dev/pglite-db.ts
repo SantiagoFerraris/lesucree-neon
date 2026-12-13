@@ -16,6 +16,7 @@ export async function makePgliteDb(seed = true): Promise<Db & { raw: PGlite }> {
   await pg.exec(read('neon/00_compat.sql'));
   await pg.exec(read('neon/01_schema.sql'));
   await pg.exec(read('neon/02_create_order.sql'));
+  await pg.exec(read('neon/04_images.sql'));
   if (seed) await pg.exec(read('seed.sql'));
   const query = async <T,>(sql: string, params: unknown[] = []) => (await pg.query(sql, fix(params))).rows as T[];
   return {

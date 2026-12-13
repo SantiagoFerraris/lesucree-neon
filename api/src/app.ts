@@ -74,8 +74,15 @@ export function createApp(getDb: (env: Bindings) => Db) {
   // ---- Auth (GoTrue) ----
   app.all('/auth/v1/*', async (c) => handleAuth(getDb(c.env), c.env, c.req.raw, new URL(c.req.url).pathname.replace(/^\/auth\/v1\//, '')));
 
-  // ---- Storage (R2) ----
-  app.all('/storage/v1/*', async (c) => handleStorage(getDb(c.env), c.env, c.req.raw, new URL(c.req.url).pathname.replace(/^\/storage\/v1\//, '')));
+  // ---- Storage (R2, o Neon si no hay binding IMAGES) ----
+  app.all('/storage/v1/*', async (c) => {
+    const req = c.req.raw; const path = new URL(req.url).pathname.replace(/^\/storage\/v1\//, '');
+    const cacheKey = req.method === 'GET' && /^(object|render\/image)\/public\//.test(path) && typeof caches !== 'undefined' ? new Request(req.url) : null;
+    if (cacheKey) { const hit = await caches.default.match(cacheKey); if (hit) return new Response(hit.body, hit); }
+    const res = await handleStorage(getDb(c.env), c.env, req, path);
+    if (cacheKey && res.status === 200) { try { c.executionCtx.waitUntil(caches.default.put(cacheKey, res.clone())); } catch { /* tests */ } }
+    return res;
+  });
 
   // ---- Funciones ----
   app.all('/functions/v1/:name', async (c) => {
@@ -105,7 +112,10 @@ export function createApp(getDb: (env: Bindings) => Db) {
     if (!fn) return c.json({ error: 'Function not found' }, 404);
     const claims = await userFromBearer(req, c.env);
     const fc: FnCtx = { admin: serviceClient(db), db, env: c.env, ip, waiter, user: claims ? { id: claims.sub!, email: claims.email } : null };
-    try { return await fn(req, fc); } catch (e) { return errorResponse(e, ANON); }
+    try {
+      if (name === 'sync-prices-from-sheet' && db.session) return await db.session((s) => fn(req, { ...fc, db: s, admin: serviceClient(s) }));
+      return await fn(req, fc);
+    } catch (e) { return errorResponse(e, ANON); }
   });
 
   return app;

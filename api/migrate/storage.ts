@@ -1,6 +1,8 @@
 import sharp from 'sharp';
 import type { Source } from './source';
 import { VARIANT_WIDTHS } from '../src/storage';
+import type { Db } from '../src/db';
+import { neonBucket } from '../src/neonBucket';
 
 export interface Sink { put(key: string, body: Uint8Array, contentType: string): Promise<void>; has?(key: string): Promise<boolean> }
 const ALLOWED = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -37,6 +39,9 @@ export async function migrateStorage(src: Source, sink: Sink | null, log: (s: st
   }
   return out;
 }
+
+/** Sink que guarda las imágenes en la tabla public.storage_objects de Neon (sin R2). */
+export function neonSink(db: Db): Sink { const bucket = neonBucket(db); return { put: async (key, body, ct) => { await bucket.put(key, body, { httpMetadata: { contentType: ct } }); } }; }
 
 /** Sink de R2 por API S3 (credenciales de R2 en variables de entorno de tu máquina). */
 export async function r2Sink(): Promise<Sink> {

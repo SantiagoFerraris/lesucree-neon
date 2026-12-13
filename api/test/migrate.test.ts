@@ -41,6 +41,11 @@ describe('migración de datos', () => {
     // segunda corrida sin --truncate no duplica
     const again = await migrateData(src, T, { apply: true });
     expect(again.find((r) => r.table === 'products')!.copied).toBe(0);
+    // --merge: agrega solo lo que falta (barrido final del corte)
+    await S.db.query(`INSERT INTO orders (customer_name, customer_phone, customer_email, desired_date, preferred_time, items, subtotal, total) VALUES ('Nuevo','341','n@b.c','2099-01-02','10:00','[]'::jsonb, 50, 50)`);
+    const n0 = (await T.query<{ n: number }>('SELECT count(*)::int n FROM orders'))[0].n;
+    await migrateData(src, T, { apply: true, merge: true, tables: ['orders'] }); await migrateData(src, T, { apply: true, merge: true, tables: ['orders'] });
+    expect((await T.query<{ n: number }>('SELECT count(*)::int n FROM orders'))[0].n).toBe(n0 + 1);
     const v = await verify(src, T);
     expect(v.rows.filter((r) => !r.ok)).toEqual([]);
     expect(v.ok).toBe(true);

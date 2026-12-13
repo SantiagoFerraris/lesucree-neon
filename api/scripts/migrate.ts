@@ -1,5 +1,5 @@
 // CLI de migración Supabase → Neon/R2. Corre en TU máquina. Por defecto es ENSAYO (no escribe nada); agregá --apply para escribir.
-//   npm run migrate -- data [--apply] [--truncate] [--tables a,b]
+//   npm run migrate -- data [--apply] [--truncate | --merge] [--tables a,b]
 //   npm run migrate -- storage [--apply]
 //   npm run migrate -- urls --old https://<ref>.supabase.co --new https://<worker>.workers.dev [--apply]
 //   npm run migrate -- verify
@@ -26,7 +26,7 @@ const source = () => makeSource({ url: need('SUPABASE_URL'), anonKey: process.en
 const target = () => neonDb(need('NEON_DATABASE_URL'));
 
 if (cmd === 'data') {
-  const r = await migrateData(await source(), target(), { apply, truncate: flag('truncate'), tables: opt('tables')?.split(','), log: console.log });
+  const r = await migrateData(await source(), target(), { apply, truncate: flag('truncate'), merge: flag('merge'), tables: opt('tables')?.split(','), log: console.log });
   console.table(r.map((x) => ({ tabla: x.table, origen: x.source, destino_previo: x.targetBefore, copiadas: x.copied, ignoradas: x.droppedColumns.join(','), nota: x.note ?? '' })));
 } else if (cmd === 'storage') {
   const r = await migrateStorage(await source(), apply ? await r2Sink() : null, console.log);

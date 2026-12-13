@@ -10,7 +10,7 @@ export const TABLES: { name: string; pk: string }[] = [
 ].map((name) => ({ name, pk: name === 'site_settings' ? 'key' : name === 'customer_profiles' ? 'canonical_key' : 'id' }));
 
 export interface TableReport { table: string; source: number; targetBefore: number; droppedColumns: string[]; copied: number; note?: string }
-export interface MigrateOpts { apply: boolean; truncate?: boolean; tables?: string[]; log?: (s: string) => void }
+export interface MigrateOpts { apply: boolean; truncate?: boolean; /** agrega solo las filas que faltan (ON CONFLICT DO NOTHING); para el barrido final del corte */ merge?: boolean; tables?: string[]; log?: (s: string) => void }
 
 const q = (s: string) => `"${s.replace(/"/g, '""')}"`;
 const CHUNK = 400;
@@ -43,19 +43,19 @@ export async function migrateData(src: Source, db: Db, o: MigrateOpts): Promise<
     const dropped = [...new Set(rows.flatMap((r) => Object.keys(r)))].filter((c) => !target.has(c));
     const [{ n: before }] = await db.query<{ n: number }>(`SELECT count(*)::int n FROM public.${q(t.name)}`);
     const rep: TableReport = { table: t.name, source: rows.length, targetBefore: before, droppedColumns: dropped, copied: 0 };
-    if (before > 0 && !o.truncate) rep.note = 'destino no vacío (usar --truncate para reemplazar)';
-    if (o.apply && !(before > 0 && !o.truncate)) {
-      if (before > 0) await db.query(`TRUNCATE public.${q(t.name)} CASCADE`);
+    if (before > 0 && !o.truncate && !o.merge) rep.note = 'destino no vacío (usar --truncate para reemplazar)';
+    if (o.apply && !(before > 0 && !o.truncate && !o.merge)) {
+      if (before > 0 && !o.merge) await db.query(`TRUNCATE public.${q(t.name)} CASCADE`);
       const clean = rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => target.has(k))));
       const colList = [...new Set(clean.flatMap((r) => Object.keys(r)))].map(q).join(', ');
       for (let i = 0; i < clean.length; i += CHUNK) {
         // Triggers de usuario apagados durante la carga: no se reescriben updated_at, no se llena admin_audit_log, no se regeneran slugs.
         await db.tx([
           { text: `ALTER TABLE public.${q(t.name)} DISABLE TRIGGER USER` },
-          { text: `INSERT INTO public.${q(t.name)} (${colList}) SELECT ${colList} FROM jsonb_populate_recordset(null::public.${q(t.name)}, $1::jsonb)`, params: [JSON.stringify(clean.slice(i, i + CHUNK))] },
+          { text: `INSERT INTO public.${q(t.name)} (${colList}) SELECT ${colList} FROM jsonb_populate_recordset(null::public.${q(t.name)}, $1::jsonb)${o.merge ? ' ON CONFLICT DO NOTHING' : ''}`, params: [JSON.stringify(clean.slice(i, i + CHUNK))] },
           { text: `ALTER TABLE public.${q(t.name)} ENABLE TRIGGER USER` },
         ]);
-        rep.copied += Math.min(CHUNK, clean.length - i);
+        rep.copied += Math.min(CHUNK, clean.length - i); // con merge es lo enviado, no lo nuevo
       }
     }
     log(`${t.name}: origen ${rep.source}, destino previo ${before}${dropped.length ? `, columnas ignoradas: ${dropped.join(',')}` : ''}${o.apply ? `, copiadas ${rep.copied}` : ''}${rep.note ? ` — ${rep.note}` : ''}`);

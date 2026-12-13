@@ -112,7 +112,10 @@ export function createApp(getDb: (env: Bindings) => Db) {
     if (!fn) return c.json({ error: 'Function not found' }, 404);
     const claims = await userFromBearer(req, c.env);
     const fc: FnCtx = { admin: serviceClient(db), db, env: c.env, ip, waiter, user: claims ? { id: claims.sub!, email: claims.email } : null };
-    try { return await fn(req, fc); } catch (e) { return errorResponse(e, ANON); }
+    try {
+      if (name === 'sync-prices-from-sheet' && db.session) return await db.session((s) => fn(req, { ...fc, db: s, admin: serviceClient(s) }));
+      return await fn(req, fc);
+    } catch (e) { return errorResponse(e, ANON); }
   });
 
   return app;

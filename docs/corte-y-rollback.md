@@ -10,6 +10,9 @@ Convención: **[V]** verificado en código/tests, **[S]** supuesto a confirmar. 
 5. Dominio: decidir dónde queda el DNS. Para apuntar `lesucreepasteleria.com.ar` a Cloudflare Pages hay que tener la zona en Cloudflare (cambiar nameservers) o usar un CNAME si el proveedor lo permite en el apex. [S: depende del registrador actual]. 24 h antes, bajar el TTL del DNS a 300 s.
 6. Neon Free: 100 CU-h/mes. Con caché en el borde de las lecturas públicas (60 s) y polling del admin solo con la pestaña visible, el consumo esperado es bajo, pero se mide una semana en staging (Neon → Monitoring). Si se acerca al tope, subir a plan pago o bajar el polling. [V límites del plan en `plan-cloudflare-neon.md`]
 
+## Antes de cortar: volver `SITE_URL` al dominio real
+`api/wrangler.toml` quedó con `SITE_URL = "https://lesucree-staging.pages.dev"` para el staging. Al cortar hay que volver a `https://lesucreepasteleria.com.ar` y redesplegar el Worker (afecta links en mails).
+
 ## Día del corte (horario de baja demanda; ventana esperada 20–30 min [S])
 | Min | Paso |
 |---|---|

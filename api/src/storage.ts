@@ -5,6 +5,7 @@
 import type { Db } from './db';
 import type { Env } from './fns/types';
 import { userFromBearer } from './gotrue';
+import { neonBucket } from './neonBucket';
 
 export const BUCKETS = ['product-images', 'site-images', 'instagram-images'] as const;
 export const VARIANT_WIDTHS = [400, 600, 640, 800, 1000, 1400];
@@ -39,8 +40,7 @@ function objectResponse(o: R2ObjectBody, req: Request): Response {
 }
 
 export async function handleStorage(db: Db, env: Env, req: Request, path: string): Promise<Response> {
-  const r2 = env.IMAGES;
-  if (!r2) return err(500, 'Bucket de imágenes (IMAGES) no configurado');
+  const r2 = env.IMAGES ?? neonBucket(db);
   const url = new URL(req.url);
   const parts = path.split('/');
 

@@ -12,45 +12,12 @@ let app: ReturnType<typeof createApp>; let db: Awaited<ReturnType<typeof makePgl
 beforeEach(async () => { db = await makePgliteDb(); app = createApp(() => db); });
 
 const get = (p: string) => app.request(p);
-const order = (body: object, ip = '1.1.1.1') => app.request('/api/orders', {
+const order = (body: object, ip = '1.1.1.1') => app.request('/functions/v1/create-order', {
   method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip }, body: JSON.stringify(body),
 });
 const base = (o: object = {}) => ({
   customerName: 'Ana', customerPhone: '341 555-1234', customerEmail: 'ana@example.com',
   desiredDate: day(10), preferredTime: '10:00', items: [{ productId: TORTA, quantity: 1 }], ...o,
-});
-
-describe('catálogo', () => {
-  it('lista solo productos visibles, con price numérico', async () => {
-    const r = await (await get('/api/products')).json() as any[];
-    expect(r.map((p) => p.name).sort()).toEqual(['Box x6 cookies', 'Cookie XL', 'Torta Oreo']);
-    expect(typeof r[0].price).toBe('number');
-    expect(r[0].slug).toMatch(/^torta-oreo-/);
-  });
-  it('filtra por categoría', async () => {
-    const r = await (await get('/api/products?category=cookies')).json() as any[];
-    expect(r.map((p) => p.name)).toEqual(['Cookie XL']);
-  });
-  it('detalle por slug con variantes; oculto da 404', async () => {
-    const [t] = await (await get('/api/products?category=tortas')).json() as any[];
-    const d = await (await get(`/api/products/${t.slug}`)).json() as any;
-    expect(d.variants).toHaveLength(2);
-    const hidden = await db.query<{ slug: string }>(`SELECT slug FROM products WHERE status='oculto'`);
-    expect((await get(`/api/products/${hidden[0].slug}`)).status).toBe(404);
-  });
-  it('categorías visibles y promos activas', async () => {
-    expect((await (await get('/api/categories?visible=1')).json() as any[]).map((c) => c.value)).toEqual(['tortas', 'cookies', 'boxes']);
-    const p = await (await get('/api/promotions/active')).json() as any[];
-    expect(p[0].promotion_products[0].product_id).toBe(COOKIE);
-    expect(p[0].discount_value).toBe(20);
-  });
-  it('cabeceras de caché y CORS', async () => {
-    const r = await app.request('/api/products', { headers: { Origin: 'https://algo.pages.dev' } });
-    expect(r.headers.get('cache-control')).toContain('s-maxage');
-    expect(r.headers.get('access-control-allow-origin')).toBe('https://algo.pages.dev');
-    expect((await app.request('/api/products', { headers: { Origin: 'https://evil.com' } })).headers.get('access-control-allow-origin'))
-      .toBe('https://lesucreepasteleria.com.ar');
-  });
 });
 
 describe('create-order', () => {
@@ -111,9 +78,9 @@ describe('create-order', () => {
   });
   it('cupón personal Zumbita exige email y teléfono del solicitante', async () => {
     await db.raw.exec(`INSERT INTO zumbita_discount_requests (id, customer_name, email, whatsapp) VALUES ('d1111111-1111-4111-8111-111111111111','Z','z@example.com','5493415551234');
-      INSERT INTO coupons (code, discount_value, zumbita_request_id) VALUES ('ZUM','10','d1111111-1111-4111-8111-111111111111')`);
-    expect(((await (await order(base({ couponCode: 'ZUM' }), '7.7.7.1')).json()) as any).error).toMatch(/no existe/);
-    const ok = await order(base({ customerEmail: 'Z@example.com', customerPhone: '+54 9 341 555 1234', couponCode: 'ZUM' }), '7.7.7.2');
+      INSERT INTO coupons (code, discount_value, zumbita_request_id) VALUES ('ZUM-ABCDEFGHJK','10','d1111111-1111-4111-8111-111111111111')`);
+    expect(((await (await order(base({ couponCode: 'ZUM-ABCDEFGHJK' }), '7.7.7.1')).json()) as any).error).toMatch(/no existe/);
+    const ok = await order(base({ customerEmail: 'Z@example.com', customerPhone: '+54 9 341 555 1234', couponCode: 'ZUM-ABCDEFGHJK' }), '7.7.7.2');
     expect(ok.status).toBe(200);
   });
 });

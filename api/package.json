@@ -16,9 +16,12 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.3.0",
-    "@hono/node-server": "^1.13.0",
     "@cloudflare/workers-types": "^4.20250101.0",
+    "@electric-sql/pglite": "^0.3.0",
+    "@electric-sql/pglite-tools": "^0.2.21",
+    "@hono/node-server": "^1.13.0",
+    "@supabase/postgrest-js": "^2.120.0",
+    "@supabase/supabase-js": "^2.120.0",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0",
     "vitest": "^3.0.0",

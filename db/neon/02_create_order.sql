@@ -1,35 +1,6 @@
--- Funciones SQL del spike. create_order_prefetch / create_order_place vienen TAL CUAL de
--- lesucree-sql/create_order_fast_path.sql (2 viajes a la base por pedido); sin SECURITY DEFINER,
--- GRANT/REVOKE ni schema "public." porque acá no hay roles anon/authenticated.
--- redeem_coupon y cleanup_old_rate_limits: de las migraciones 20261113000600 y 20260328001026.
-
-CREATE FUNCTION redeem_coupon(_coupon_id uuid, _customer_id text, _order_id uuid)
-RETURNS boolean LANGUAGE plpgsql AS $function$
-DECLARE
-  v_coupon coupons%ROWTYPE;
-  v_uses bigint;
-BEGIN
-  SELECT * INTO v_coupon FROM coupons WHERE id = _coupon_id FOR UPDATE;
-  IF NOT FOUND THEN RETURN false; END IF;
-  SELECT count(*) INTO v_uses FROM coupon_usage WHERE coupon_id = _coupon_id;
-  IF v_coupon.max_uses IS NOT NULL AND v_uses >= v_coupon.max_uses THEN RETURN false; END IF;
-  IF v_coupon.single_use AND EXISTS (
-    SELECT 1 FROM coupon_usage WHERE coupon_id = _coupon_id AND customer_id IS NOT DISTINCT FROM _customer_id
-  ) THEN RETURN false; END IF;
-  INSERT INTO coupon_usage (coupon_id, customer_id, order_id) VALUES (_coupon_id, _customer_id, _order_id);
-  RETURN true;
-END;
-$function$;
-
-CREATE FUNCTION cleanup_old_rate_limits() RETURNS void LANGUAGE sql AS $$
-  DELETE FROM rate_limits WHERE created_at < now() - interval '1 hour';
-$$;
-
--- Fast path for create-order: 2 database round trips instead of ~6 sequential/parallel ones.
--- Pricing, coupon and validation logic stays in the edge function; these functions only
--- read/write data. The edge function falls back to its previous queries if they are missing.
-
-CREATE FUNCTION create_order_prefetch(
+-- create-order en 2 viajes (de lesucree-sql/create_order_fast_path.sql). Se ejecutan como dueño/service_role desde la API.
+-- Dependen de que 01_schema.sql ya exista (orders, rate_limits, coupons, ...).
+CREATE OR REPLACE FUNCTION create_order_prefetch(
   p_date date,
   p_rate_id text,
   p_ip text,
@@ -126,7 +97,7 @@ BEGIN
 END;
 $fn$;
 
-CREATE FUNCTION create_order_place(
+CREATE OR REPLACE FUNCTION create_order_place(
   p_order jsonb,
   p_coupon_id uuid,
   p_customer_id text

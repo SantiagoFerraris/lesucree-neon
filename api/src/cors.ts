@@ -13,7 +13,7 @@ const ALLOWED_PATTERNS: RegExp[] = [
   /^https:\/\/[a-z0-9-]+\.lovable\.app$/i,
   /^https:\/\/[a-z0-9-]+\.lovableproject\.com$/i,
   /^https:\/\/[a-z0-9-]+\.sandbox\.lovable\.dev$/i,
-  /^https:\/\/[a-z0-9-]+\.pages\.dev$/i, // Cloudflare Pages (previews y *.pages.dev)
+  /^https:\/\/([a-z0-9-]+\.)?lesucree[a-z0-9-]*\.pages\.dev$/i, // Cloudflare Pages del proyecto (y sus previews). Otro nombre: ALLOWED_ORIGIN
 ];
 
 export function isAllowedOrigin(origin: string | null, extra = ''): boolean {
@@ -26,8 +26,10 @@ export function isAllowedOrigin(origin: string | null, extra = ''): boolean {
 export function corsFor(origin: string | null, extra = ''): Record<string, string> {
   return {
     'Access-Control-Allow-Origin': isAllowedOrigin(origin, extra) ? (origin as string) : PRODUCTION_ORIGIN,
-    'Access-Control-Allow-Headers': 'content-type',
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'authorization, apikey, content-type, prefer, accept, accept-profile, content-profile, range, x-client-info, x-upsert, cache-control, x-supabase-api-version, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+    'Access-Control-Allow-Methods': 'GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS',
+    'Access-Control-Expose-Headers': 'content-range',
+    'Access-Control-Max-Age': '600',
     Vary: 'Origin',
   };
 }

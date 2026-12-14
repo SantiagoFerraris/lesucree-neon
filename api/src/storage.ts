@@ -4,6 +4,7 @@
 // el navegador del admin al subir, o scripts/migrate-storage al migrar: el Worker no procesa imágenes).
 import type { Db } from './db';
 import type { Env } from './fns/types';
+import { multipartFile } from './multipart';
 import { userFromBearer } from './gotrue';
 import { neonBucket } from './neonBucket';
 
@@ -107,12 +108,12 @@ export async function handleStorage(db: Db, env: Env, req: Request, path: string
     const key = isVariant ? p : `${bucket}/${p}`;
     if (!upsert && await r2.head(key)) return err(409, 'The resource already exists', 'Duplicate');
     const ct = req.headers.get('content-type') || '';
-    let data: ArrayBuffer; let mime = ct;
+    let data: ArrayBuffer | Uint8Array = await req.arrayBuffer(); let mime = ct;
     if (ct.startsWith('multipart/form-data')) {
-      const f = [...(await req.formData()).values()].find((v) => typeof v !== 'string') as File | undefined;
+      const f = multipartFile(new Uint8Array(data), ct);
       if (!f) return err(400, 'No file provided', 'InvalidRequest');
-      data = await f.arrayBuffer(); mime = f.type;
-    } else data = await req.arrayBuffer();
+      data = f.data; mime = f.mime;
+    }
     if (data.byteLength > MAX_BYTES) return err(413, 'The object exceeded the maximum allowed size', 'Payload too large');
     if (!ALLOWED_MIME.has(mime)) return err(415, 'mime type not supported', 'invalid_mime_type');
     await r2.put(key, data, { httpMetadata: { contentType: mime } });

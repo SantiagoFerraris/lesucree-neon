@@ -7,14 +7,15 @@ export async function resizeImageBeforeUpload(
     const img = new Image();
     img.onload = () => {
       URL.revokeObjectURL(img.src);
-      if (img.width <= maxWidth) {
+      // Un JPG angosto pero pesado también se recomprime: el servidor gratis tiene poco CPU por pedido.
+      if (img.width <= maxWidth && (file.type !== 'image/jpeg' || file.size <= 600 * 1024)) {
         resolve(file);
         return;
       }
 
-      const ratio = maxWidth / img.width;
+      const ratio = Math.min(1, maxWidth / img.width);
       const canvas = document.createElement('canvas');
-      canvas.width = maxWidth;
+      canvas.width = Math.round(img.width * ratio);
       canvas.height = Math.round(img.height * ratio);
 
       const ctx = canvas.getContext('2d');
